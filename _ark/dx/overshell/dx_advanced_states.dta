@@ -277,6 +277,7 @@
          #endif
          {if_else $dx_save_auto_vocals os_save_auto_vocals_on os_save_auto_vocals_off}
          {if_else $dx_additional_parts os_additional_parts_on os_additional_parts_off}
+         {if_else $dx_guitar_2 os_guitar_2_on os_guitar_2_off}
          ;{if_else $dx_song_delay os_songdelay_on os_songdelay_off}
          #ifndef HX_WII
          {switch $dx_current_intro_movie
@@ -293,6 +294,12 @@
          (os_prompt_save {set $dx_prompt_save {! $dx_prompt_save}})
          (os_save_auto_vocals {set $dx_save_auto_vocals {! $dx_save_auto_vocals}})
          (os_additional_parts {set $dx_additional_parts {! $dx_additional_parts}})
+         (os_guitar_2
+            {if_else $dx_guitar_2
+               {set $dx_guitar_2 FALSE}
+               {dx_state dxState_Guitar2Warn} ;crashes on song load without the game patch, so confirm first
+            }
+         )
          (os_songdelay {set $dx_song_delay {! $dx_song_delay}})
          (os_current_intro_movie_deluxe {set $dx_current_intro_movie vanilla})
          (os_current_intro_movie_vanilla {set $dx_current_intro_movie disabled})

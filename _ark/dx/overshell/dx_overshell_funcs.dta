@@ -38,6 +38,11 @@
    }
 }
 {func
+   dx_guitar_2_allowed ; guitar 2 - two players on the guitar chart, each with their own copy of it
+   ;the second copy only exists on this machine, made by the guitar 2 game patch, so keep it to local play
+   {&& $dx_guitar_2 {session_mgr is_local}}
+}
+{func
    dx_check_for_dupe ; function to allow 5L/Pro instruments together but still block same parts from being selected
    ($slot) ; current slot number of the user
    ;{dx_log_writer info {sprint "func: dx_check_for_dupe" " - Args: " $slot}}
@@ -63,10 +68,15 @@
                      }
                   )
                   (overshell_guitar
-                     {user_mgr foreach_user $user
-                        {unless {== {$user get_slot_num} $slot} ; don't compare user against themself
-                           {if {== {$user get_track_type} kTrackGuitar} {set $dupe_allowed FALSE}} ; block dupe if another player already has this part
+                     {do
+                        ($other_guitars 0)
+                        {user_mgr foreach_user $user
+                           {unless {== {$user get_slot_num} $slot} ; don't compare user against themself
+                              {if {== {$user get_track_type} kTrackGuitar} {++ $other_guitars}}
+                           }
                         }
+                        ; block dupe if another player already has this part, guitar 2 makes room for one more
+                        {if {> $other_guitars {if_else {dx_guitar_2_allowed} 1 0}} {set $dupe_allowed FALSE}}
                      }
                   )
                   (overshell_real_guitar

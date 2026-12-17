@@ -141,6 +141,14 @@
    (vocal_style_instruments (kAudioVocals))
    (keyboard_range_shift_duration_ms 200)
    (player_slot 9)
+   ;dx - guitar 2: the guitar 2 game patch appends a copy of "PART GUITAR" named "PART DXGTR2" to the midi as it loads
+   ;this entry (merged on top of the vanilla list) reads that copy as a second guitar chart sharing the guitar audio
+   ;format is (<name after "PART "> <audio type> <track type> <full midi track name>)
+   ;audio type 1 is guitar and track type 1 is kTrackGuitar, written as numbers so no macro has to resolve here
+   ;without the game patch no midi has that track, so this entry does nothing
+   (track_mapping
+      (DXGTR2 1 1 'PART DXGTR2')
+   )
 )
 (audio
    (default_style unmute)

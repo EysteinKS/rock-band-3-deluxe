@@ -823,6 +823,7 @@ DX_CURRENT_SONG_CLEAR
 {set $dx_seasonal_logos TRUE}
 {set $dx_season standard}
 {set $dx_additional_parts TRUE}
+{set $dx_guitar_2 FALSE} ;lets two local players pick guitar, needs the guitar 2 game patch
 
 {set $dx_synth_enabled FALSE}
 {set $dx_selected_synth rb3}

@@ -785,6 +785,9 @@
    (dx_additional_parts
       (type bool)
    )
+   (dx_guitar_2
+      (type bool)
+   )
 
    (dx_motion_blur
       (type bool)
