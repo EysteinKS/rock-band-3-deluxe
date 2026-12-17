@@ -43,6 +43,16 @@
    {&& $dx_guitar_2 {session_mgr is_local}}
 }
 {func
+   dx_guitar_2_in_use ; guitar 2 - more than one player is on guitar right now
+   {do
+      ($guitars 0)
+      {user_mgr foreach_user $user
+         {if {== {$user get_track_type} kTrackGuitar} {++ $guitars}}
+      }
+      {> $guitars 1}
+   }
+}
+{func
    dx_check_for_dupe ; function to allow 5L/Pro instruments together but still block same parts from being selected
    ($slot) ; current slot number of the user
    ;{dx_log_writer info {sprint "func: dx_check_for_dupe" " - Args: " $slot}}

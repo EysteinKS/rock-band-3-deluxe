@@ -2290,6 +2290,7 @@
 (fakejuke_warning "This modifer allows for easy Performance Mode and venue showcases. Saving will be disabled until you restart if you enable this.")
 (highlod_warning "WARNING\n\nHigh Detail Level is NOT RECOMMENDED on console!")
 (high_song_count_warn "High song counts, especially with multiple players, have been known to cause instability issues after prolonged play-time. It is recommended to:\nStick to music video venues\nTurn off song transition cutscenes\nAvoid very long, 10 min+ songs\nOr lower your song count\nYou have been warned.\n\nTo disable this warning go to Deluxe Settings > Advanced > Functional Options > High Song Count Warning")
+(guitar_2_online_deny "Two players are on Guitar. One of them has to switch parts or leave before going online.")
 (guitar_2_warning "Guitar 2 only works with the Guitar 2 game patch installed. Without it, the game will crash when two players choose Guitar. Continue?")
 (himem_warning "This option does not work on retail hardware and WILL crash on boot if you try anyway. Continue?")
 (himemoff_warning "This option is not recommended to be turned off when using RPCS3. Continue?")

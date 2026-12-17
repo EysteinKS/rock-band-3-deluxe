@@ -99,15 +99,37 @@
                                  }
                               }
                               {if {&& {<= $remaining 0} {!= {countdown.grp countdown_state} hidden}}
-                                 ;set as inactive and increment counter for next countdown list check
-                                 {set_var {sprint "delay_tracked_" $inst} FALSE}
-                                 {set_var {sprint "current_tracked_beat_" $inst} {+ {eval {var {sprint "current_tracked_beat_" $inst}}} 1}}
+                                 ;hide this player's countdown and flag the instrument as done with this countdown
+                                 ;the instrument moves on below, once every player has been looked at
+                                 ;two players can share an instrument (guitar 2) and each one has to see the countdown end
                                  {countdown.grp set_countdown_state hidden}
+                                 {set_var {sprint "delay_ended_" $inst} TRUE}
+                                 {set $dx_countdown_ended TRUE}
                               }
                            }
                         }
                      }
                   }
+               }
+            }
+         }
+      }
+      {if $dx_countdown_ended
+         {set $dx_countdown_ended FALSE}
+         {beatmatch foreach_active_player $player
+            {do
+               ($icn {{$player get_user} get_track_icon})
+               ($inst
+                  {if_else {|| {== $icn $dx_icon_harmony_2} {== $icn $dx_icon_harmony_3}}
+                     harm
+                     {$player instrument}
+                  }
+               )
+               {if {eval {var {sprint "delay_ended_" $inst}}}
+                  ;set as inactive and increment counter for next countdown list check
+                  {set_var {sprint "delay_ended_" $inst} FALSE}
+                  {set_var {sprint "delay_tracked_" $inst} FALSE}
+                  {set_var {sprint "current_tracked_beat_" $inst} {+ {eval {var {sprint "current_tracked_beat_" $inst}}} 1}}
                }
             }
          }

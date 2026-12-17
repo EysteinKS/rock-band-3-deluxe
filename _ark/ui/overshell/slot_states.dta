@@ -973,23 +973,27 @@
             )
             ((overshell_register_online go_overshell_register_online live_overshell_register_online)
                {set $dx_is_in_chat FALSE}
-               ; dx - prevent going online if slots are not vanilla as it crashes others online
-               {if_else
-                  {&&
-                     {dx_array_eq $dx_instruments_slot_1 (guitar real_guitar keys)}
-                     {dx_array_eq $dx_instruments_slot_2 (drum)}
-                     {dx_array_eq $dx_instruments_slot_3 (vocals)}
-                     {dx_array_eq $dx_instruments_slot_4 (guitar real_guitar keys)}
-                     {! $dx_linear_join_order}
-                  }
-                  {if_else $dx_slot_restart_required
-                     {dx_passive_messenger os_slot_options_warn}
-                     {$this attempt_register_online}
-                  }
-                  {do
-                     {set $in_dx_settings TRUE}
-                     {set $this_state dxState_SlotsOnlineWarn}
-                     {$this show_state kState_OptionsExtras}
+               ; dx - guitar 2 only works on this machine, so two guitarists cannot go online
+               {if_else {dx_guitar_2_in_use}
+                  {dx_passive_messenger guitar_2_online_deny}
+                  ; dx - prevent going online if slots are not vanilla as it crashes others online
+                  {if_else
+                     {&&
+                        {dx_array_eq $dx_instruments_slot_1 (guitar real_guitar keys)}
+                        {dx_array_eq $dx_instruments_slot_2 (drum)}
+                        {dx_array_eq $dx_instruments_slot_3 (vocals)}
+                        {dx_array_eq $dx_instruments_slot_4 (guitar real_guitar keys)}
+                        {! $dx_linear_join_order}
+                     }
+                     {if_else $dx_slot_restart_required
+                        {dx_passive_messenger os_slot_options_warn}
+                        {$this attempt_register_online}
+                     }
+                     {do
+                        {set $in_dx_settings TRUE}
+                        {set $this_state dxState_SlotsOnlineWarn}
+                        {$this show_state kState_OptionsExtras}
+                     }
                   }
                }
             )
@@ -1560,7 +1564,13 @@
                }
             }
          )
-         (overshell_register_online {$this attempt_register_online})
+         (overshell_register_online
+            ; dx - guitar 2 only works on this machine, so two guitarists cannot go online
+            {if_else {dx_guitar_2_in_use}
+               {dx_passive_messenger guitar_2_online_deny}
+               {$this attempt_register_online}
+            }
+         )
          ; dx - allow entering the online options state when alt server is connected
          (go_overshell_register_online 
             {set $dx_is_in_chat FALSE}
