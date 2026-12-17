@@ -124,6 +124,7 @@
                }
             )
             ($beat {eval {var {sprint "dx_final_note_" $inst}}})
+            ($slot {{$player get_user} get_slot_num}) ;note counters are kept per slot
             {unless {|| {== $inst vocals} {== $inst harm}}
                {if {&& {== {dx_get_current_beat} {+ $beat 1}} {== {ui current_screen} game_screen}}
                   ;show the pick the solo box and show it
@@ -140,11 +141,11 @@
                   ;populate the solo box
                   {if {! {|| {== $inst vocals} {== $inst harm}}}
                      {set_this {find_obj DX_GEMTRACKDIR player_feedback}}
-                     {if_else {== {+ {eval {var {sprint "num_gems_pass_" $inst}}} {eval {var {sprint "num_gems_miss_" $inst}}}} 0}
+                     {if_else {== {+ {eval {var {sprint "num_gems_pass_" $slot}}} {eval {var {sprint "num_gems_miss_" $slot}}}} 0}
                         {solo_percent.lbl set_token_fmt full_combo_short}
-                        {if_else {== {eval {var {sprint "num_gems_pass_" $inst}}} 0}
-                           {solo_percent.lbl set_token_fmt overstrums {localize_separated_int {int {eval {var {sprint "num_gems_miss_" $inst}}}}}}
-                           {solo_percent.lbl set_token_fmt solo_countdown {localize_separated_int {int {- 0 {eval {var {sprint "num_gems_pass_" $inst}}}}}}}
+                        {if_else {== {eval {var {sprint "num_gems_pass_" $slot}}} 0}
+                           {solo_percent.lbl set_token_fmt overstrums {localize_separated_int {int {eval {var {sprint "num_gems_miss_" $slot}}}}}}
+                           {solo_percent.lbl set_token_fmt solo_countdown {localize_separated_int {int {- 0 {eval {var {sprint "num_gems_pass_" $slot}}}}}}}
                         }
                      }
                   }

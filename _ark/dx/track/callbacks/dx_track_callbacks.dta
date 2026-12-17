@@ -45,13 +45,18 @@
    (num_gems_miss 0) ;default setup state and storage for note counters
    (num_gems_pass 0) ;default setup state and storage for note counters
 }
+{func dx_instrument_callback_name ;name of the note callback object for the player in this slot
+   ($slot)
+   ;one object per slot, not per instrument, so two players on the same instrument (guitar 2) each keep their own
+   {sprint "fc_slot_" $slot "_callback"}
+}
 {func dx_create_instrument_callback
    ($instrument $player $slot)
    {set_var {sprint "dx_perfects_count_" $player} 0} ;shove this here so it resets for a player when callback is added
-   {if {exists {sprint "fc_" $instrument "_callback"}} ;delete the object and recreate it if already exists
-      {delete {sprint "fc_" $instrument "_callback"}}
+   {if {exists {dx_instrument_callback_name $slot}} ;delete the object and recreate it if already exists
+      {delete {dx_instrument_callback_name $slot}}
    }
-   {new Object {sprint "fc_" $instrument "_callback"}
+   {new Object {dx_instrument_callback_name $slot}
       (track_instrument none)
       (player none)
       (slot none)
@@ -96,9 +101,9 @@
             }
          }
          #endif
-         {if {exists {sprint "perfect_task_" [track_instrument]}} {delete {sprint "perfect_task_" [track_instrument]}}}
+         {if {exists {sprint "perfect_task_" [slot]}} {delete {sprint "perfect_task_" [slot]}}}
          {thread_task kTaskBeats
-            (name {sprint "perfect_task_" [track_instrument]})
+            (name {sprint "perfect_task_" [slot]})
             (script
                {if
                   {&&
@@ -184,10 +189,10 @@
          }
       )
       (store_note_hit_info
-         {set_var {sprint "num_gems_hit_" [track_instrument]} [num_gems_hit]}
+         {set_var {sprint "num_gems_hit_" [slot]} [num_gems_hit]}
          {set_var {sprint "num_gems_combo_" [slot]} [num_gems_combo]}
-         {set_var {sprint "num_gems_pass_" [track_instrument]} [num_gems_pass]}
-         {set_var {sprint "num_gems_miss_" [track_instrument]} [num_gems_miss]}
+         {set_var {sprint "num_gems_pass_" [slot]} [num_gems_pass]}
+         {set_var {sprint "num_gems_miss_" [slot]} [num_gems_miss]}
       )
       (check_fc
          {$this check_missed} ;run the logic to check our current misses
@@ -203,8 +208,8 @@
             ($num_gems_pass [num_gems_pass]) ($num_gems_miss [num_gems_miss])
             {if {> {'+' $num_gems_pass $num_gems_miss} 0} ;if not on an fc
                {with {find_obj {{get_track_panel} loaded_dir} {sprint "track_" [slot]} streak_meter}
-                  {if {! {eval {var {sprint $inst "_missed_once"}}}} ;only remove the actual blue backer on first hit
-                     {set_var {sprint $inst "_missed_once"} TRUE} ;gate to not run again until restart
+                  {if {! {eval {var {sprint "missed_once_" $slot}}}} ;only remove the actual blue backer on first hit
+                     {set_var {sprint "missed_once_" $slot} TRUE} ;gate to not run again until restart
                      {if $dx_fc_glow
                         {end_streak.trig trigger} ;remove blue backer
                      }
@@ -338,12 +343,12 @@
       (num_gems_miss 0) ;default setup state and storage for note counters
       (num_gems_pass 0) ;default setup state and storage for note counters
    }
-   {{sprint "fc_" $instrument "_callback"} set track_instrument $instrument} ;finally, apply the correct instrument to the object
-   {{sprint "fc_" $instrument "_callback"} set player $player}
-   {{sprint "fc_" $instrument "_callback"} set slot $slot}
-   {{sprint "fc_" $instrument "_callback"} set diff {{$player get_user} get_difficulty_sym}}
+   {{dx_instrument_callback_name $slot} set track_instrument $instrument} ;finally, apply the correct instrument to the object
+   {{dx_instrument_callback_name $slot} set player $player}
+   {{dx_instrument_callback_name $slot} set slot $slot}
+   {{dx_instrument_callback_name $slot} set diff {{$player get_user} get_difficulty_sym}}
    #ifndef RB3E
-   {{sprint "fc_" $instrument "_callback"} set total_notes {eval {var {sprint $instrument "_note_tracker_2_size"}}}}
+   {{dx_instrument_callback_name $slot} set total_notes {eval {var {sprint $instrument "_note_tracker_2_size"}}}}
    #endif
 }
 {new Object dx_streak_callback
@@ -366,9 +371,9 @@
    (check_band_miss
       {beatmatch foreach_active_player $player
          {do
-            ($inst {$player instrument})
-            ($miss {eval {var {sprint "num_gems_miss_" $inst}}})
-            ($pass {eval {var {sprint "num_gems_pass_" $inst}}})
+            ($slot {{$player get_user} get_slot_num})
+            ($miss {eval {var {sprint "num_gems_miss_" $slot}}})
+            ($pass {eval {var {sprint "num_gems_pass_" $slot}}})
             {set [band_missed] {+ [band_missed] $pass $miss}}
          }
       }

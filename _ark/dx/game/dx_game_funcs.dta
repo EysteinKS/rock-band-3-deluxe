@@ -19,7 +19,7 @@
                      {$player add_sink fc_callback (hit miss pass num_gems_hit num_gems_combo num_gems_miss num_gems_pass)}
                      {dx_create_instrument_callback {$player instrument} $player {{$player get_user} get_slot_num}}
                      {unless {== {$player instrument} vocals}
-                        {$player add_sink {sprint "fc_" {$player instrument} "_callback"} DX_CALLBACK_HANDLES}
+                        {$player add_sink {dx_instrument_callback_name {{$player get_user} get_slot_num}} DX_CALLBACK_HANDLES}
                      }
                      {$player add_sink dx_streak_callback (hit miss pass fetch_all_streaks update_streak)}
                   }
@@ -112,14 +112,14 @@
       {do
          ($slot {{$player get_user} get_slot_num})
          ($inst {$player instrument})
-         ($cb {sprint "fc_" $inst "_callback"})
+         ($cb {dx_instrument_callback_name $slot})
          ($dir {find_obj {{get_track_panel} loaded_dir} {sprint "track_" $slot}})
-         ($pass {max 1 {eval {var {sprint "num_gems_pass_" $inst}}}})
+         ($pass {max 1 {eval {var {sprint "num_gems_pass_" $slot}}}})
          {set_var {sprint $inst "_firstnote"} TRUE}
-         {set_var {sprint $inst "_missed_once"} TRUE}
+         {set_var {sprint "missed_once_" $slot} TRUE}
          {set_var {sprint $inst "_combo_broken"} TRUE}
-         {$cb set num_gems_hit {eval {var {sprint "num_gems_hit_" $inst}}}}
-         {$cb set num_gems_miss {eval {var {sprint "num_gems_miss_" $inst}}}}
+         {$cb set num_gems_hit {eval {var {sprint "num_gems_hit_" $slot}}}}
+         {$cb set num_gems_miss {eval {var {sprint "num_gems_miss_" $slot}}}}
          {$cb set num_gems_pass $pass}
          {$cb store_note_hit_info}
          {dx_fc_ring_textures $slot FALSE}
